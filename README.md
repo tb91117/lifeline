@@ -108,9 +108,9 @@ Next.js 16, React 19, Tailwind 4, `@ellipsis-labs/rise` (Phoenix SDK), Solana JS
 
 ## Built during the Solana Perps & Prediction Markets hackathon
 
-All code in this repo was written during the hackathon (Dec 2026). It was
-built with AI coding assistance (Claude Code), with every change reviewed by
-the author.
+All code in this repo was written during the hackathon (Dec 2026). Most of the
+code was written by an AI coding agent (Claude Code) directed by the author.
+The risk math was checked against Phoenix's API and by a separate review pass.
 
 ## Limits
 
