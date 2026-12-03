@@ -14,10 +14,10 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`rounded-xl border border-border bg-surface-1 ${className}`}>
+    <section className={`min-w-0 rounded-xl border border-border bg-surface-1 ${className}`}>
       {(title || right) && (
-        <div className="flex items-start gap-4 px-4 pt-4">
-          <div>
+        <div className="flex flex-wrap items-start gap-x-4 gap-y-2 px-4 pt-4">
+          <div className="min-w-0">
             {title && <h2 className="text-sm font-semibold">{title}</h2>}
             {subtitle && <p className="text-xs text-ink-2 mt-0.5">{subtitle}</p>}
           </div>
@@ -41,7 +41,7 @@ export function Kpi({
   tone?: string;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-surface-1 p-4">
+    <div className="min-w-0 rounded-xl border border-border bg-surface-1 p-4">
       <div className="text-xs text-ink-2">{label}</div>
       <div className="mt-1 text-2xl font-semibold num" style={tone ? { color: tone } : undefined}>
         {value}

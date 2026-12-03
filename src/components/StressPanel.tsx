@@ -61,7 +61,7 @@ export function StressPanel({ markets }: { markets: MarketRiskSummary[] }) {
       subtitle="Move prices and re-run Phoenix margin math on every open account, cross-margin included."
     >
       <div className="grid gap-5 md:grid-cols-2">
-        <div className="space-y-4">
+        <div className="space-y-4 min-w-0">
           <Slider label="Crypto" value={crypto} onChange={setCrypto} />
           <Slider label="Stocks" value={equities} onChange={setEquities} />
           <div className="flex flex-wrap gap-2">
@@ -79,7 +79,7 @@ export function StressPanel({ markets }: { markets: MarketRiskSummary[] }) {
             ))}
           </div>
         </div>
-        <div className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>
+        <div className={`min-w-0 ${loading ? "opacity-60 transition-opacity" : "transition-opacity"}`}>
           {result ? (
             <>
               <div className="grid grid-cols-2 gap-3">

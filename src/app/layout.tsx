@@ -16,16 +16,19 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col overflow-x-clip">
         <header className="border-b border-border bg-bg/90 backdrop-blur sticky top-0 z-20">
-          <div className="mx-auto max-w-6xl px-4 h-14 flex items-center gap-6">
+          <div className="mx-auto max-w-6xl px-4 h-14 flex items-center gap-3 sm:gap-6">
             <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
               <LogoMark />
-              Lifeline
+              <span className="hidden min-[400px]:inline">Lifeline</span>
             </Link>
-            <nav className="flex gap-4 text-sm text-ink-2">
+            <nav className="flex gap-3 sm:gap-4 text-sm text-ink-2 whitespace-nowrap">
               <Link href="/" className="hover:text-ink">Radar</Link>
-              <Link href="/wallet" className="hover:text-ink">My positions</Link>
+              <Link href="/wallet" className="hover:text-ink">
+                <span className="hidden sm:inline">My positions</span>
+                <span className="sm:hidden">Positions</span>
+              </Link>
             </nav>
             <div className="ml-auto">
               <WalletButton />

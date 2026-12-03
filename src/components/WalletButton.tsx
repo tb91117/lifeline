@@ -61,12 +61,12 @@ export function WalletButton() {
   }
   return (
     <div className="flex items-center gap-2">
-      {error && <span className="text-xs text-ink-3">{error}</span>}
+      {error && <span className="hidden sm:inline text-xs text-ink-3">{error}</span>}
       <button
         onClick={connect}
-        className="text-sm rounded-md bg-accent text-black font-medium px-3 py-1.5 hover:opacity-90"
+        className="text-sm rounded-md bg-accent text-black font-medium px-3 py-1.5 hover:opacity-90 whitespace-nowrap"
       >
-        Connect wallet
+        Connect<span className="hidden sm:inline"> wallet</span>
       </button>
     </div>
   );
