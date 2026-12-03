@@ -13,6 +13,11 @@ interface Condition {
 const walletLink = (appUrl: string, wallet: string) =>
   `<a href="${appUrl}/wallet/${wallet}">Open in Lifeline</a>`;
 
+const fixLine = (fix?: { symbol: string; depositUsd: number; targetDistancePct: number }) =>
+  fix
+    ? `Fix: deposit ${usd(fix.depositUsd, { cents: true })} USDC to move ${escapeHtml(fix.symbol)} liquidation ${fix.targetDistancePct}% away.\n`
+    : "";
+
 /** Conditions currently true for a wallet at a given distance threshold. */
 export function conditionsFor(risk: WalletRisk, thresholdPct: number, appUrl: string): Map<string, Condition> {
   const out = new Map<string, Condition>();
@@ -25,9 +30,7 @@ export function conditionsFor(risk: WalletRisk, thresholdPct: number, appUrl: st
         alert:
           `🔶 <b>${who}: account is ${escapeHtml(tier)}</b>\n` +
           `Risk score ${sub.riskScore}/1000 · buffer ${usd(sub.bufferUsd, { cents: true })} before liquidation.\n` +
-          (sub.fixes[0]
-            ? `Deposit ${usd(sub.fixes[0].depositUsd, { cents: true })} USDC to move ${escapeHtml(sub.fixes[0].symbol)} liquidation 20% away.\n`
-            : "") +
+          fixLine(sub.fixes[0]) +
           walletLink(appUrl, risk.authority),
       });
     }
@@ -40,6 +43,7 @@ export function conditionsFor(risk: WalletRisk, thresholdPct: number, appUrl: st
           `🚨 <b>${escapeHtml(p.symbol)} ${p.side} is ${pct(p.distancePct)} from liquidation</b> (${who})\n` +
           `Mark ${price(p.markPriceUsd)} → liquidation ${price(p.liquidationPriceUsd)}\n` +
           `Size ${usd(p.notionalUsd)} · buffer ${usd(sub.bufferUsd, { cents: true })}\n` +
+          fixLine(sub.fixes.find((f) => f.symbol === p.symbol)) +
           walletLink(appUrl, risk.authority),
       });
     }

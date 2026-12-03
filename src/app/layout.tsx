@@ -7,10 +7,26 @@ import "./globals.css";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
+const siteUrl = process.env.APP_URL
+  ? process.env.APP_URL
+  : process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3100";
+
+const description =
+  "See your liquidation coming. Live liquidation prices, funding drift, stress tests and Telegram alerts for Phoenix perpetuals on Solana.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: "Lifeline — liquidation radar for Phoenix perps",
-  description:
-    "See your liquidation coming. Live liquidation prices, funding drift, stress tests and alerts for Phoenix perpetuals on Solana.",
+  description,
+  openGraph: {
+    title: "Lifeline — see your liquidation coming",
+    description,
+    siteName: "Lifeline",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image", title: "Lifeline — see your liquidation coming", description },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

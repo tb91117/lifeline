@@ -29,12 +29,23 @@ export function RadarView() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 space-y-6">
       <div>
-        <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">See liquidations before they happen.</h1>
+        <h1 className="text-2xl md:text-3xl font-semibold tracking-tight">See your liquidation coming.</h1>
         <p className="text-ink-2 mt-2 max-w-2xl">
           Lifeline reads every open position on Phoenix straight from Solana and runs Phoenix&apos;s own margin math on
-          each one: where every account liquidates, what a price shock would force-close, and how close your own
-          positions are.
+          each one. Check how close your positions are to liquidation, get a Telegram message before it happens, and
+          see where the whole exchange would break.
         </p>
+        <div className="flex flex-wrap gap-2 mt-4">
+          <Link
+            href="/wallet"
+            className="rounded-md bg-accent text-black font-medium px-4 py-2 text-sm hover:opacity-90"
+          >
+            Check my positions →
+          </Link>
+          <a href="#how" className="rounded-md border border-border px-4 py-2 text-sm hover:bg-surface-2">
+            How it works
+          </a>
+        </div>
         <div className="text-xs text-ink-3 mt-2">
           {error ? (
             <span style={{ color: "var(--status-serious)" }}>Update failed: {error}. Showing last data.</span>
