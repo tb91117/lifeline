@@ -1,0 +1,27 @@
+name: Liquidation alert sweep
+
+# Runs the Telegram alert check every 5 minutes (GitHub's minimum; runs can be
+# delayed a few minutes under load). Needs two repository secrets:
+#   LIFELINE_URL  e.g. https://lifeline.vercel.app
+#   CRON_SECRET   same value as the CRON_SECRET env var on Vercel
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Run alert sweep
+        env:
+          LIFELINE_URL: ${{ secrets.LIFELINE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$LIFELINE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "LIFELINE_URL / CRON_SECRET not set; skipping"; exit 0
+          fi
+          curl -fsS --max-time 90 -H "Authorization: Bearer $CRON_SECRET" "$LIFELINE_URL/api/alerts/run"

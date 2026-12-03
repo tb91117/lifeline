@@ -14,8 +14,9 @@
   **funding drift** (where your liquidation price will be in 7 days if prices
   stay flat and funding keeps accruing), the exact USDC deposit that moves a
   position 20% away from liquidation, and a what-if slider per position.
-- **Alerts:** desktop notifications when a position gets within your
-  threshold of liquidation.
+- **Alerts:** a Telegram bot messages you 24/7 when a position gets within
+  your threshold of liquidation (2–15%) or the account leaves "Safe", and
+  again when it recovers. Desktop notifications work while the tab is open.
 
 Read-only. Lifeline never asks for a signature and never touches funds.
 
@@ -63,6 +64,21 @@ cp .env.example .env.local   # optional: set SOLANA_RPC_URL (e.g. Helius)
 npm run dev
 ```
 
+## Telegram alerts (self-hosting)
+
+1. Create a bot with [@BotFather](https://t.me/BotFather) and set
+   `TELEGRAM_BOT_TOKEN`, plus random strings for `TELEGRAM_WEBHOOK_SECRET`
+   and `CRON_SECRET`.
+2. Add Upstash Redis (Vercel Marketplace) so `KV_REST_API_URL` and
+   `KV_REST_API_TOKEN` are set. Without it, subscriptions live in memory.
+3. After deploying, register the webhook once:
+   `curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://<app>/api/telegram/setup`
+4. Add repository secrets `LIFELINE_URL` and `CRON_SECRET`.
+   `.github/workflows/alerts.yml` then calls `/api/alerts/run` every 5 minutes.
+
+Without a bot token, messages are logged to the console instead
+(`npx tsx scripts/test-alerts.ts <wallet>` exercises the engine).
+
 ## Stack
 
 Next.js 16, React 19, Tailwind 4, `@ellipsis-labs/rise` (Phoenix SDK), Solana JSON-RPC.
@@ -78,4 +94,6 @@ the author.
 - Liquidation prices are estimates from current state; Phoenix's on-chain
   Hawkeye simulation is the authority.
 - Overflow arenas of the trader index are not read yet (Phoenix currently uses one).
-- Browser alerts only fire while the tab is open.
+- Desktop alerts only fire while the tab is open. Telegram alerts run on a
+  5-minute schedule (GitHub Actions can delay runs), so they are an early
+  warning, not a guarantee against fast moves.

@@ -71,6 +71,20 @@ export function AlertSettings({ address, wallet }: { address: string; wallet: Wa
     for (const id of [...fired.current]) if (!live.has(id)) fired.current.delete(id);
   }, [wallet, settings.enabled, settings.thresholdPct, permission]);
 
+  const [bot, setBot] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/telegram/info")
+      .then((r) => r.json())
+      .then((d: { enabled: boolean; username?: string }) => {
+        if (alive && d.enabled && d.username) setBot(d.username);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   async function enable() {
     if (permission === "unsupported") return;
     const p = permission === "granted" ? "granted" : await Notification.requestPermission();
@@ -96,10 +110,21 @@ export function AlertSettings({ address, wallet }: { address: string; wallet: Wa
               </option>
             ))}
           </select>{" "}
-          of liquidation. Works while this tab is open.
+          of liquidation. Desktop alerts work while this tab is open
+          {bot ? "; Telegram alerts work 24/7 with the tab closed." : "."}
         </div>
       </div>
-      <div className="ml-auto">
+      <div className="ml-auto flex flex-wrap items-center gap-2">
+        {bot && (
+          <a
+            href={`https://t.me/${bot}?start=s_${settings.thresholdPct}_${address}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-md border border-[#229ED9] text-[#7cc8ef] px-3 py-1.5 hover:bg-surface-2"
+          >
+            Get Telegram alerts
+          </a>
+        )}
         {permission === "unsupported" ? (
           <span className="text-xs text-ink-3">Notifications not supported in this browser</span>
         ) : permission === "denied" ? (
