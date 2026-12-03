@@ -10,6 +10,7 @@ const DEFAULT_THRESHOLD = 5;
 const ALLOWED_THRESHOLDS = new Set([2, 3, 5, 10, 15]);
 
 export interface TelegramUpdate {
+  update_id?: number;
   message?: { chat: { id: number; type: string }; text?: string };
 }
 

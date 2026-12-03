@@ -1,8 +1,14 @@
 /**
  * Tiny key-value store for alert subscriptions.
- * Production: Upstash Redis over REST (Vercel Marketplace "Upstash for Redis"
- * sets KV_REST_API_URL / KV_REST_API_TOKEN). Local dev without those: in-memory.
+ * - Hosted: Upstash Redis over REST (Vercel Marketplace "Upstash for Redis"
+ *   sets KV_REST_API_URL / KV_REST_API_TOKEN).
+ * - Local service: a JSON file (LIFELINE_STORE_FILE), written only by the
+ *   single local alert worker process.
+ * - Otherwise: in-memory (dev only).
  */
+
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 
 export interface Subscription {
   chatId: number;
@@ -17,9 +23,30 @@ const HASH = "lifeline:subs";
 const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 
-export const storeIsPersistent = Boolean(url && token);
+const useRedis = Boolean(url && token);
+const file = useRedis ? undefined : process.env.LIFELINE_STORE_FILE;
+
+export const storeIsPersistent = useRedis || Boolean(file);
 
 const memory = new Map<string, string>();
+
+if (file) {
+  try {
+    const saved = JSON.parse(readFileSync(file, "utf8")) as Record<string, string>;
+    for (const [k, v] of Object.entries(saved)) memory.set(k, v);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+  }
+}
+
+/** Persist the in-memory map to the store file (atomic replace). */
+function flush() {
+  if (!file) return;
+  mkdirSync(dirname(file), { recursive: true });
+  const tmp = `${file}.tmp`;
+  writeFileSync(tmp, JSON.stringify(Object.fromEntries(memory), null, 2));
+  renameSync(tmp, file);
+}
 
 async function redis(cmd: (string | number)[]): Promise<unknown> {
   const res = await fetch(url!, {
@@ -38,19 +65,24 @@ const field = (chatId: number, wallet: string) => `${chatId}:${wallet}`;
 export async function putSubscription(s: Subscription): Promise<void> {
   const k = field(s.chatId, s.wallet);
   const v = JSON.stringify(s);
-  if (storeIsPersistent) await redis(["HSET", HASH, k, v]);
-  else memory.set(k, v);
+  if (useRedis) await redis(["HSET", HASH, k, v]);
+  else {
+    memory.set(k, v);
+    flush();
+  }
 }
 
 export async function deleteSubscription(chatId: number, wallet: string): Promise<boolean> {
   const k = field(chatId, wallet);
-  if (storeIsPersistent) return Number(await redis(["HDEL", HASH, k])) > 0;
-  return memory.delete(k);
+  if (useRedis) return Number(await redis(["HDEL", HASH, k])) > 0;
+  const had = memory.delete(k);
+  if (had) flush();
+  return had;
 }
 
 export async function listSubscriptions(): Promise<Subscription[]> {
   let entries: [string, string][];
-  if (storeIsPersistent) {
+  if (useRedis) {
     const flat = (await redis(["HGETALL", HASH])) as string[];
     entries = [];
     for (let i = 0; i + 1 < flat.length; i += 2) entries.push([flat[i], flat[i + 1]]);

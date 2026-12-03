@@ -64,7 +64,29 @@ cp .env.example .env.local   # optional: set SOLANA_RPC_URL (e.g. Helius)
 npm run dev
 ```
 
-## Telegram alerts (self-hosting)
+## Local service (Windows, no hosting)
+
+Runs the web app on http://localhost:3100 and the Telegram bot on your own
+machine. The bot long-polls Telegram, so no public URL, webhook or database
+is needed; subscriptions live in `.local/subscriptions.json`.
+
+```powershell
+npm install
+# put TELEGRAM_BOT_TOKEN (and optionally SOLANA_RPC_URL) in .env.local
+npm run service:install   # build + register a logon task that runs hidden and auto-restarts
+npm run service:status    # task state, web check, recent log
+npm run service:restart   # after editing .env.local
+npm run service:update    # after pulling new code (rebuilds)
+npm run service:stop      # stays stopped until service:start
+npm run service:uninstall
+```
+
+The task starts when you log in and checks wallets every 60 s. Alerts only
+go out while the PC is on and awake. Use a separate bot from the hosted
+deployment: a bot with a webhook can't also be polled. Run in the foreground
+with `npm run local`.
+
+## Telegram alerts (hosted)
 
 1. Create a bot with [@BotFather](https://t.me/BotFather) and set
    `TELEGRAM_BOT_TOKEN`, plus random strings for `TELEGRAM_WEBHOOK_SECRET`

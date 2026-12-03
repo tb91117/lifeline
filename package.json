@@ -6,7 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "local": "tsx scripts/local-service.ts",
+    "service:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/service.ps1 install",
+    "service:start": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/service.ps1 start",
+    "service:restart": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/service.ps1 restart",
+    "service:update": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/service.ps1 update",
+    "service:status": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/service.ps1 status",
+    "service:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/service.ps1 stop",
+    "service:uninstall": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/service.ps1 uninstall"
   },
   "dependencies": {
     "@ellipsis-labs/rise": "^0.12.1",

@@ -46,6 +46,10 @@ export async function setWebhook(webhookUrl: string, secret: string): Promise<vo
     allowed_updates: ["message"],
     drop_pending_updates: true,
   });
+  await setCommands();
+}
+
+export async function setCommands(): Promise<void> {
   await call("setMyCommands", {
     commands: [
       { command: "list", description: "Wallets you're watching" },
@@ -54,6 +58,20 @@ export async function setWebhook(webhookUrl: string, secret: string): Promise<vo
       { command: "help", description: "How Lifeline alerts work" },
     ],
   });
+}
+
+/** Webhook currently registered for the bot ("" if none). */
+export async function getWebhookUrl(): Promise<string> {
+  return (await call<{ url: string }>("getWebhookInfo", {})).url;
+}
+
+export async function deleteWebhook(): Promise<void> {
+  await call("deleteWebhook", { drop_pending_updates: false });
+}
+
+/** Long-poll for updates (local mode, no public URL needed). */
+export async function getUpdates<T extends { update_id: number }>(offset: number, timeoutSec: number): Promise<T[]> {
+  return call<T[]>("getUpdates", { offset, timeout: timeoutSec, allowed_updates: ["message"] });
 }
 
 export const escapeHtml = (s: string) =>
