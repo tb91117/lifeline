@@ -1,12 +1,14 @@
 name: Liquidation alert sweep
 
-# Runs the Telegram alert check every 5 minutes (GitHub's minimum; runs can be
-# delayed a few minutes under load). Needs two repository secrets:
+# Runs the Telegram alert check for the hosted bot every 30 minutes. The repo is
+# private, so each run uses GitHub Actions minutes (2,000 free per month; each run
+# bills as 1 minute): every 30 min = ~1,440 min/month, inside the free quota.
+# Runs can be delayed a few minutes under load. Needs two repository secrets:
 #   LIFELINE_URL  e.g. https://lifeline.vercel.app
 #   CRON_SECRET   same value as the CRON_SECRET env var on Vercel
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions: {}

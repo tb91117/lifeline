@@ -96,7 +96,8 @@ with `npm run local`.
 3. After deploying, register the webhook once:
    `curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://<app>/api/telegram/setup`
 4. Add repository secrets `LIFELINE_URL` and `CRON_SECRET`.
-   `.github/workflows/alerts.yml` then calls `/api/alerts/run` every 5 minutes.
+   `.github/workflows/alerts.yml` then calls `/api/alerts/run` every 30 minutes
+   (kept inside GitHub's free Actions minutes for private repos).
 
 Without a bot token, messages are logged to the console instead
 (`npx tsx scripts/test-alerts.ts <wallet>` exercises the engine).
@@ -116,6 +117,6 @@ the author.
 - Liquidation prices are estimates from current state; Phoenix's on-chain
   Hawkeye simulation is the authority.
 - Overflow arenas of the trader index are not read yet (Phoenix currently uses one).
-- Desktop alerts only fire while the tab is open. Telegram alerts run on a
-  5-minute schedule (GitHub Actions can delay runs), so they are an early
+- Desktop alerts only fire while the tab is open. Hosted Telegram alerts run on a
+  30-minute schedule (the local service checks every 60 s) (GitHub Actions can delay runs), so they are an early
   warning, not a guarantee against fast moves.
