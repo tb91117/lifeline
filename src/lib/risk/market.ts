@@ -59,7 +59,7 @@ interface Evaluated {
 let cache: { at: number; value: Promise<Evaluated> } | null = null;
 const TTL_MS = 15_000;
 
-function evaluateAll(): Promise<Evaluated> {
+export function evaluateAll(): Promise<Evaluated> {
   if (cache && Date.now() - cache.at < TTL_MS) return cache.value;
   const value = (async () => {
     const [snap, active] = await Promise.all([loadMarkets(), fetchActiveTraders()]);
