@@ -111,15 +111,15 @@ function SubaccountCard({ address, sub }: { address: string; sub: SubaccountView
           signal: ctrl.signal,
         });
         if (!res.ok) return;
-        const body = (await res.json()) as { subaccounts: SubaccountRisk[] };
-        setWhatIf(body.subaccounts.find((x) => x.subaccountIndex === sub.subaccountIndex) ?? null);
+        const body = (await res.json()) as { subaccounts: (SubaccountRisk & { trader: string })[] };
+        setWhatIf(body.subaccounts.find((x) => x.trader === sub.trader) ?? null);
       } catch {}
     }, 200);
     return () => {
       clearTimeout(t);
       ctrl.abort();
     };
-  }, [shocks, active, address, sub.subaccountIndex]);
+  }, [shocks, active, address, sub.trader]);
 
   const shown = active ? whatIf : null;
   const view = shown ?? sub;

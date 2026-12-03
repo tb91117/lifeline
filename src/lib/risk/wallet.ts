@@ -95,7 +95,8 @@ export function getWalletRisk(authority: string): Promise<WalletRisk> {
 }
 
 async function computeWalletRisk(authority: string): Promise<WalletRisk> {
-  const { snap, rows } = await evaluateAll();
+  const { snap, rows, authoritiesResolved } = await evaluateAll();
+  if (!authoritiesResolved) throw new Error("wallet lookup temporarily unavailable (RPC); try again");
   const calc = calculatorFor(snap);
   const mine = rows.filter((r) => r.raw.authority === authority);
   const subaccounts: SubaccountView[] = mine.map(({ raw, inputs }) => {
@@ -125,8 +126,9 @@ async function computeWalletRisk(authority: string): Promise<WalletRisk> {
 export async function stressWallet(
   authority: string,
   shocksPct: Record<string, number>,
-): Promise<SubaccountRisk[]> {
-  const { snap, rows } = await evaluateAll();
+): Promise<(SubaccountRisk & { trader: string })[]> {
+  const { snap, rows, authoritiesResolved } = await evaluateAll();
+  if (!authoritiesResolved) throw new Error("wallet lookup temporarily unavailable (RPC); try again");
   const overrides: Record<string, number> = {};
   for (const [sym, pct] of Object.entries(shocksPct)) {
     const m = snap.bySymbol.get(sym);
@@ -141,5 +143,5 @@ export async function stressWallet(
   };
   return rows
     .filter((r) => r.raw.authority === authority)
-    .map((r) => evaluateSubaccount(r.inputs, calc, shockedSnap));
+    .map((r) => ({ ...evaluateSubaccount(r.inputs, calc, shockedSnap), trader: r.raw.trader }));
 }

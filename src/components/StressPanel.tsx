@@ -88,7 +88,7 @@ export function StressPanel({ markets }: { markets: MarketRiskSummary[] }) {
                   <div className="text-2xl font-semibold num">{result.liquidatedAccounts}</div>
                 </div>
                 <div>
-                  <div className="text-xs text-ink-2">Notional force-closed</div>
+                  <div className="text-xs text-ink-2" title="Total size of positions in accounts that become liquidatable. Phoenix liquidates in steps, so the amount actually closed can be smaller.">Notional at liquidation (max)</div>
                   <div className="text-2xl font-semibold num">{usd(result.liquidatedNotionalUsd, { compact: true })}</div>
                 </div>
               </div>

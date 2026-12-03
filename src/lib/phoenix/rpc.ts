@@ -28,6 +28,19 @@ export async function getAccountData(address: string): Promise<Uint8Array> {
   return decodeB64(r.value.data[0]);
 }
 
+/** Fetch up to 100 accounts in one request (one consistent slot). Throws if any is missing. */
+export async function getAccountsAtSlot(addresses: string[]): Promise<{ slot: number; datas: Uint8Array[] }> {
+  const r = await rpcCall<{ context: { slot: number }; value: AccountValue[] }>("getMultipleAccounts", [
+    addresses,
+    { encoding: "base64" },
+  ]);
+  const datas = r.value.map((v, i) => {
+    if (!v) throw new Error(`account not found: ${addresses[i]}`);
+    return decodeB64(v.data[0]);
+  });
+  return { slot: r.context.slot, datas };
+}
+
 /** Fetch many accounts, 100 per request (RPC limit). Missing accounts are null. */
 export async function getMultipleAccountsData(
   addresses: string[],

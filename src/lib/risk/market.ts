@@ -54,6 +54,8 @@ interface Evaluated {
   rows: { raw: RawTrader; inputs: SubaccountMarginInputs }[];
   accounts: AccountRisk[];
   slot: bigint;
+  /** False if wallet lookups failed this round: per-wallet views would be empty, not "no positions". */
+  authoritiesResolved: boolean;
 }
 
 let cache: { at: number; value: Promise<Evaluated> } | null = null;
@@ -63,14 +65,17 @@ export function evaluateAll(): Promise<Evaluated> {
   if (cache && Date.now() - cache.at < TTL_MS) return cache.value;
   const value = (async () => {
     const [snap, active] = await Promise.all([loadMarkets(), fetchActiveTraders()]);
+    // Authorities first: they also carry each account's subaccount index.
+    let authoritiesResolved = true;
+    await resolveAuthorities(active.traders).catch((e) => {
+      authoritiesResolved = false;
+      console.warn("[lifeline] authority lookup failed", e);
+    });
     const rows: Evaluated["rows"] = [];
     for (const raw of active.traders) {
       const inputs = marginInputsFromRaw(raw, snap);
       if (inputs) rows.push({ raw, inputs });
     }
-    await resolveAuthorities(rows.map((r) => r.raw)).catch((e) =>
-      console.warn("[lifeline] authority lookup failed", e),
-    );
     const calc = calculatorFor(snap);
     const accounts: AccountRisk[] = [];
     for (const r of rows) {
@@ -84,12 +89,18 @@ export function evaluateAll(): Promise<Evaluated> {
         console.warn("[lifeline] evaluate failed for", r.raw.trader, e);
       }
     }
-    return { snap, rows, accounts, slot: active.slot };
+    return { snap, rows, accounts, slot: active.slot, authoritiesResolved };
   })();
   cache = { at: Date.now(), value };
-  value.catch(() => {
-    if (cache?.value === value) cache = null;
-  });
+  value.then(
+    (v) => {
+      // Don't keep a result with missing wallet data for the full TTL.
+      if (!v.authoritiesResolved && cache?.value === value) cache = null;
+    },
+    () => {
+      if (cache?.value === value) cache = null;
+    },
+  );
   return value;
 }
 

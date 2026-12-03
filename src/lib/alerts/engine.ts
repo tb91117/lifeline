@@ -95,11 +95,19 @@ export async function runAlerts(appUrl: string): Promise<RunStats> {
       for (const [key, c] of now) if (!before.has(key)) messages.push(c.alert);
       for (const key of before) {
         if (now.has(key)) continue;
-        // Only distance alerts send a recovery note; tier changes are covered by new alerts.
-        if (key.startsWith("dist:")) {
-          const [, , symbol] = key.split(":");
-          messages.push(`✅ ${escapeHtml(symbol)} (${escapeHtml(shortAddr(wallet))}) is back above ${s.thresholdPct}% from liquidation.`);
-        }
+        // Only distance alerts send a follow-up; tier changes are covered by new alerts.
+        if (!key.startsWith("dist:")) continue;
+        const [, trader, symbol] = key.split(":");
+        const pos = risk.subaccounts
+          .find((x) => x.trader === trader)
+          ?.positions.find((p) => p.symbol === symbol);
+        const who = escapeHtml(shortAddr(wallet));
+        messages.push(
+          pos
+            ? `✅ ${escapeHtml(symbol)} ${pos.side} (${who}) is back above ${s.thresholdPct}% from liquidation` +
+                (pos.distancePct != null ? ` (now ${pct(pos.distancePct)} away).` : ".")
+            : `ℹ️ ${escapeHtml(symbol)} position (${who}) is no longer open: closed or liquidated.`,
+        );
       }
       const firing = [...now.keys()].sort();
       const changed = firing.join("|") !== [...before].sort().join("|");

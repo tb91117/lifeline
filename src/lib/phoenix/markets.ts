@@ -87,6 +87,14 @@ const toTicks = (m: { tickSize: number; baseLotsDecimals: number }, usd: number)
     baseLotsDecimals: m.baseLotsDecimals,
   }).toString();
 
+const FIAT = new Set(["USD", "EUR", "GBP", "JPY", "CHF", "AUD", "CAD", "NZD", "CNH", "CNY", "HKD", "SGD", "KRW", "MXN"]);
+
+/** Markets without an API asset class: FX pairs by symbol, everything else "other" (never shocked as crypto). */
+function inferAssetClass(symbol: string): string {
+  const fx = /^([A-Z]{3})([A-Z]{3})$/.exec(symbol);
+  return fx && FIAT.has(fx[1]) && FIAT.has(fx[2]) ? "fx" : "other";
+}
+
 export function buildMarketParams(
   m: ApiMarket,
   markPriceUsd: number,
@@ -139,7 +147,7 @@ export function loadMarkets(): Promise<MarketsSnapshot> {
         symbol: m.symbol,
         assetId: m.assetId,
         name: m.metadata?.name ?? m.symbol,
-        assetClass: m.metadata?.assetClass ?? "crypto",
+        assetClass: m.metadata?.assetClass ?? inferAssetClass(m.symbol),
         logoUri: m.metadata?.logoUri,
         tickSize: m.tickSize,
         baseLotsDecimals: m.baseLotsDecimals,

@@ -26,7 +26,7 @@ export function parseShocks(body: unknown): Record<string, number> | null {
   if (!raw || typeof raw !== "object") return null;
   const out: Record<string, number> = {};
   for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
-    if (typeof v !== "number" || !Number.isFinite(v) || !/^[A-Z0-9]{1,16}$/.test(k)) continue;
+    if (typeof v !== "number" || !Number.isFinite(v) || !/^[A-Za-z0-9]{1,16}$/.test(k)) continue;
     out[k] = Math.max(-90, Math.min(300, v));
   }
   return out;

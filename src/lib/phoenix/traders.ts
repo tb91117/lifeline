@@ -6,7 +6,7 @@ import {
   type TraderSpotCollateral,
 } from "@ellipsis-labs/rise";
 import { ACTIVE_TRADER_BUFFER, GLOBAL_TRADER_INDEX } from "./config";
-import { getAccountData, getMultipleAccountsData } from "./rpc";
+import { getAccountsAtSlot, getMultipleAccountsData } from "./rpc";
 
 export interface RawPosition {
   assetId: number;
@@ -48,10 +48,11 @@ export interface ActiveTradersSnapshot {
  * exchange.
  */
 export async function fetchActiveTraders(): Promise<ActiveTradersSnapshot> {
-  const [atbBytes, gtiBytes] = await Promise.all([
-    getAccountData(ACTIVE_TRADER_BUFFER),
-    getAccountData(GLOBAL_TRADER_INDEX),
-  ]);
+  // One request so both accounts come from the same slot.
+  const {
+    slot,
+    datas: [atbBytes, gtiBytes],
+  } = await getAccountsAtSlot([ACTIVE_TRADER_BUFFER, GLOBAL_TRADER_INDEX]);
   const atb = decodeActiveTraderBuffer([atbBytes]);
   const gti = decodeGlobalTraderIndex([gtiBytes]);
   if (atb.header.numArenas > 1 || gti.header.numArenas > 1) {
@@ -98,7 +99,7 @@ export async function fetchActiveTraders(): Promise<ActiveTradersSnapshot> {
   }
   return {
     fetchedAt: Date.now(),
-    slot: atb.header.sequenceNumber.lastUpdateSlot,
+    slot: BigInt(slot),
     traders: [...byNode.values()],
   };
 }

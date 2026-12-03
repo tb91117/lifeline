@@ -54,7 +54,7 @@ const usd = (lots: string | bigint | number) => Number(lots) / QUOTE_LOTS_PER_US
 
 export function riskScore(effectiveUsd: number, maintenanceUsd: number): number {
   if (maintenanceUsd <= 0) return 0;
-  if (effectiveUsd <= 0) return 1000 + Math.min(1000, Math.abs(effectiveUsd) / maintenanceUsd * 100);
+  if (effectiveUsd <= 0) return Math.round(1000 + Math.min(1000, (Math.abs(effectiveUsd) / maintenanceUsd) * 100));
   return Math.round((maintenanceUsd / effectiveUsd) * 1000);
 }
 

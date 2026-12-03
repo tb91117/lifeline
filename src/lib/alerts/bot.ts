@@ -55,8 +55,16 @@ async function watch(chatId: number, wallet: string, threshold: number, appUrl: 
 export async function handleUpdate(update: TelegramUpdate, appUrl: string): Promise<void> {
   const msg = update.message;
   if (!msg?.text || msg.chat.type !== "private") return;
-  const chatId = msg.chat.id;
-  const text = msg.text.trim();
+  try {
+    await handleMessage(msg.chat.id, msg.text, appUrl);
+  } catch (e) {
+    await sendMessage(msg.chat.id, "Couldn't load Phoenix data right now. Please try again in a minute.").catch(() => {});
+    throw e;
+  }
+}
+
+async function handleMessage(chatId: number, rawText: string, appUrl: string): Promise<void> {
+  const text = rawText.trim();
   const [cmdRaw, ...args] = text.split(/\s+/);
   const cmd = cmdRaw.split("@")[0].toLowerCase();
 
