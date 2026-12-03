@@ -20,8 +20,17 @@ export interface Subscription {
 }
 
 const HASH = "lifeline:subs";
-const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+/** Find Upstash REST credentials under the default names or a custom Vercel prefix (e.g. STORAGE_KV_REST_API_URL). */
+function envBySuffix(suffixes: string[]): string | undefined {
+  for (const suffix of suffixes) {
+    if (process.env[suffix]) return process.env[suffix];
+    const key = Object.keys(process.env).find((k) => k.endsWith(`_${suffix}`) && process.env[k]);
+    if (key) return process.env[key];
+  }
+  return undefined;
+}
+const url = envBySuffix(["KV_REST_API_URL", "UPSTASH_REDIS_REST_URL"]);
+const token = envBySuffix(["KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_TOKEN"]);
 
 const useRedis = Boolean(url && token);
 const file = useRedis ? undefined : process.env.LIFELINE_STORE_FILE;
